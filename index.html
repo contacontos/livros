@@ -57,7 +57,7 @@ button.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <body>
 <header><div class="wrap">
  <h1>Quais livros vamos escolher?</h1>
- <p id="intro">Depois de ler os livros, marque os que você selecionaria pelo critério de serem os mais adequados e úteis. Pode marcar quantos quiser, mas o ideal é escolher no máximo 4.</p>
+ <p id="intro">Depois de ler os livros, marque até 4 que você selecionaria pelo critério de serem os mais adequados e úteis.</p>
  <div class="rule" aria-hidden="true"><i style="width:10px"></i><i style="width:16px;height:22px;margin-top:6px"></i><i style="width:8px"></i><i style="width:14px;height:24px;margin-top:4px"></i><i style="width:11px"></i></div>
 </div></header>
 <main><div class="wrap" id="app">
@@ -72,14 +72,14 @@ button.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 {
 // ===== Configuração =====
 const BOOKS = ["A Bird’s Eye View","A Marriage Made in Heaven","A Rose Among Thorns","A Tale of Two Thrones","A Test of Friendship","An Oasis in the Desert","Ask and You Shall Be Answered","Better Out Than In","Food Safari","Hammering Home the Truth","Honour Amongst Thieves","Jameela the Bee Makes Honey for Me","Knockout","Learning in the Garden","Like Mother, Like Daughter","Make and Break","Road Rage – Diffusing Anger","Robin Finds His ’Hood","System Reboot","The Baby That Got Away","The Boy Who Silenced a King","The Chicken and the Egg","The Endless Well","The Fake News of Eternity","The Miracle of Rain","The Original Moon Landing","The Trillionaire and the Eye","The Twisted Tree","Zarrat – An Amazing Atom","Zia – A Fantastic Photon"];
-const IDEAL = 4;           // sugestão de quantos marcar (não é um limite)
+const IDEAL = 4;           // máximo de livros por pessoa
 const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScRLQl2a0mrpWoYzB3PxPDVgAbLGf0JL-mj9nN1FkCX9NIlAw/formResponse";
 const FIELD = "entry.1335670730";
 // =========================
 const shelf=document.getElementById('shelf'),go=document.getElementById('go'),statusEl=document.getElementById('status'),err=document.getElementById('err');
 const picked=new Set();
 let voted=false;try{voted=localStorage.getItem('votou-livros')==='1'}catch(e){}
-document.getElementById('intro').textContent=`Depois de ler os livros, marque os que você selecionaria pelo critério de serem os mais adequados e úteis. Pode marcar quantos quiser, mas o ideal é escolher no máximo ${IDEAL}.`;
+document.getElementById('intro').textContent=`Depois de ler os livros, marque até ${IDEAL} que você selecionaria pelo critério de serem os mais adequados e úteis.`;
 function thanks(){document.getElementById('app').innerHTML='<div class="done"><h2>Obrigada pelo voto!</h2><p>Sua escolha foi registrada.</p></div>';document.getElementById('bar').hidden=true}
 function render(){
  if(!BOOKS.length){shelf.innerHTML='<li class="empty">A lista de livros ainda está sendo preparada.</li>';return}
@@ -87,9 +87,9 @@ function render(){
  shelf.innerHTML='';
  BOOKS.forEach((b,i)=>{const li=document.createElement('li'),bt=document.createElement('button');bt.className='book';bt.type='button';bt.id='b'+i;
   const bx=document.createElement('span');bx.className='box';const t=document.createElement('span');t.textContent=b;bt.append(bx,t);
-  bt.setAttribute('aria-pressed',picked.has(i));
+  bt.setAttribute('aria-pressed',picked.has(i));bt.disabled=picked.size>=IDEAL&&!picked.has(i);
   bt.addEventListener('click',()=>{picked.has(i)?picked.delete(i):picked.add(i);render()});li.append(bt);shelf.append(li)});
- const n=picked.size;statusEl.textContent=!n?'Nenhum livro marcado':n>IDEAL?`${n} marcados · o ideal é até ${IDEAL}`:`${n} ${n>1?'marcados':'marcado'}`;statusEl.classList.toggle('warn',n>IDEAL);go.disabled=!n;
+ const n=picked.size;statusEl.textContent=n?`${n} de ${IDEAL} marcados`:'Nenhum livro marcado';go.disabled=!n;
 }
 go.addEventListener('click',async()=>{
  go.disabled=true;go.textContent='Enviando…';err.hidden=true;
