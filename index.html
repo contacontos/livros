@@ -47,18 +47,24 @@ button.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .done p{color:var(--soft);margin:0}
 .err{color:var(--acc);font-size:14px;margin:12px 0 0}
 .empty{color:var(--soft);font-style:italic}
+.who{display:block;margin:28px 0 8px;font-weight:600}.who span{font-weight:400;color:var(--soft)}
+.who-in{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:16px "Hanken Grotesk",sans-serif}
+.who-in:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.bar span.warn{color:var(--acc)}
 @media(prefers-reduced-motion:reduce){.book{transition:none}.book[aria-pressed=true]{transform:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
  <h1>Quais livros vamos escolher?</h1>
- <p id="intro">Marque os livros que você acha mais adequados e úteis. Seu voto é anônimo.</p>
+ <p id="intro">Marque os livros que você acha mais adequados e úteis. Pode marcar quantos quiser, mas o ideal é escolher no máximo 4.</p>
  <div class="rule" aria-hidden="true"><i style="width:10px"></i><i style="width:16px;height:22px;margin-top:6px"></i><i style="width:8px"></i><i style="width:14px;height:24px;margin-top:4px"></i><i style="width:11px"></i></div>
 </div></header>
 <main><div class="wrap" id="app">
  <p class="count" id="count"></p>
  <ul class="shelf" id="shelf"></ul>
+ <label class="who" for="nome">Seu nome <span>(opcional)</span></label>
+ <input class="who-in" id="nome" type="text" autocomplete="name" placeholder="Se quiser, deixe seu nome">
  <p class="err" id="err" hidden></p>
 </div></main>
 <div class="bar" id="bar"><div class="wrap"><span id="status">Nenhum livro marcado</span><button class="go" id="go" disabled>Votar</button></div></div>
@@ -66,14 +72,14 @@ button.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 {
 // ===== Configuração =====
 const BOOKS = ["A Bird’s Eye View","A Marriage Made in Heaven","A Rose Among Thorns","A Tale of Two Thrones","A Test of Friendship","An Oasis in the Desert","Ask and You Shall Be Answered","Better Out Than In","Food Safari","Hammering Home the Truth","Honour Amongst Thieves","Jameela the Bee Makes Honey for Me","Knockout","Learning in the Garden","Like Mother, Like Daughter","Make and Break","Road Rage – Diffusing Anger","Robin Finds His ’Hood","System Reboot","The Baby That Got Away","The Boy Who Silenced a King","The Chicken and the Egg","The Endless Well","The Fake News of Eternity","The Miracle of Rain","The Original Moon Landing","The Trillionaire and the Eye","The Twisted Tree","Zarrat – An Amazing Atom","Zia – A Fantastic Photon"];
-const MAX = 3;             // quantos cada pessoa pode marcar (0 = sem limite)
+const IDEAL = 4;           // sugestão de quantos marcar (não é um limite)
 const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScRLQl2a0mrpWoYzB3PxPDVgAbLGf0JL-mj9nN1FkCX9NIlAw/formResponse";
 const FIELD = "entry.1335670730";
 // =========================
 const shelf=document.getElementById('shelf'),go=document.getElementById('go'),statusEl=document.getElementById('status'),err=document.getElementById('err');
 const picked=new Set();
 let voted=false;try{voted=localStorage.getItem('votou-livros')==='1'}catch(e){}
-document.getElementById('intro').textContent=MAX?`Marque até ${MAX} ${MAX>1?'livros':'livro'} que você acha mais adequados e úteis. Seu voto é anônimo.`:'Marque os livros que você acha mais adequados e úteis. Seu voto é anônimo.';
+document.getElementById('intro').textContent=`Marque os livros que você acha mais adequados e úteis. Pode marcar quantos quiser, mas o ideal é escolher no máximo ${IDEAL}.`;
 function thanks(){document.getElementById('app').innerHTML='<div class="done"><h2>Obrigada pelo voto!</h2><p>Sua escolha foi registrada.</p></div>';document.getElementById('bar').hidden=true}
 function render(){
  if(!BOOKS.length){shelf.innerHTML='<li class="empty">A lista de livros ainda está sendo preparada.</li>';return}
@@ -81,13 +87,13 @@ function render(){
  shelf.innerHTML='';
  BOOKS.forEach((b,i)=>{const li=document.createElement('li'),bt=document.createElement('button');bt.className='book';bt.type='button';bt.id='b'+i;
   const bx=document.createElement('span');bx.className='box';const t=document.createElement('span');t.textContent=b;bt.append(bx,t);
-  bt.setAttribute('aria-pressed',picked.has(i));bt.disabled=MAX&&picked.size>=MAX&&!picked.has(i);
+  bt.setAttribute('aria-pressed',picked.has(i));
   bt.addEventListener('click',()=>{picked.has(i)?picked.delete(i):picked.add(i);render()});li.append(bt);shelf.append(li)});
- const n=picked.size;statusEl.textContent=n?`${n} ${n>1?'marcados':'marcado'}${MAX?` de ${MAX}`:''}`:'Nenhum livro marcado';go.disabled=!n;
+ const n=picked.size;statusEl.textContent=!n?'Nenhum livro marcado':n>IDEAL?`${n} marcados · o ideal é até ${IDEAL}`:`${n} ${n>1?'marcados':'marcado'}`;statusEl.classList.toggle('warn',n>IDEAL);go.disabled=!n;
 }
 go.addEventListener('click',async()=>{
  go.disabled=true;go.textContent='Enviando…';err.hidden=true;
- const body=new URLSearchParams();body.append(FIELD,[...picked].sort((a,b)=>a-b).map(i=>BOOKS[i]).join(' | '));
+ const body=new URLSearchParams();const nome=document.getElementById('nome').value.trim().slice(0,80);const livros=[...picked].sort((a,b)=>a-b).map(i=>BOOKS[i]).join(' | ');body.append(FIELD,(nome?'Nome: '+nome+' || ':'')+livros);
  try{await fetch(FORM,{method:'POST',mode:'no-cors',body});try{localStorage.setItem('votou-livros','1')}catch(e){}thanks()}
  catch(e){err.textContent='Não foi possível enviar. Verifique a internet e tente de novo.';err.hidden=false;go.textContent='Votar';go.disabled=false}
 });
