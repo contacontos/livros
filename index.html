@@ -78,9 +78,9 @@ const FIELD = "entry.1335670730";
 // =========================
 const shelf=document.getElementById('shelf'),go=document.getElementById('go'),statusEl=document.getElementById('status'),err=document.getElementById('err');
 const picked=new Set();
-let voted=false;try{voted=localStorage.getItem('votou-livros')==='1'}catch(e){}
+// sem trava de voto repetido no aparelho
 // 
-function thanks(){document.getElementById('app').innerHTML='<div class="done"><h2>Obrigada pelo voto!</h2><p>Sua escolha foi registrada.</p></div>';document.getElementById('bar').hidden=true}
+function thanks(){document.getElementById('app').innerHTML='<div class="done"><h2>Obrigada pelo voto!</h2><p>Sua escolha foi registrada.</p><p style="margin-top:24px"><button class="go" type="button" onclick="location.reload()">Voltar ao início</button></p></div>';document.getElementById('bar').hidden=true}
 function render(){
  if(!BOOKS.length){shelf.innerHTML='<li class="empty">A lista de livros ainda está sendo preparada.</li>';return}
  document.getElementById('count').textContent=BOOKS.length+' livros na lista';
@@ -97,7 +97,7 @@ go.addEventListener('click',async()=>{
  try{await fetch(FORM,{method:'POST',mode:'no-cors',body});try{localStorage.setItem('votou-livros','1')}catch(e){}thanks()}
  catch(e){err.textContent='Não foi possível enviar. Verifique a internet e tente de novo.';err.hidden=false;go.textContent='Votar';go.disabled=false}
 });
-voted?thanks():render();
+render();
 }
 </script>
 </body>
