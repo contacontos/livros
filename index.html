@@ -47,6 +47,7 @@ button.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .done p{color:var(--soft);margin:0}
 .err{color:var(--acc);font-size:14px;margin:12px 0 0}
 .empty{color:var(--soft);font-style:italic}
+.note{margin:0 0 16px;padding:12px 14px;border-radius:6px;background:#f7dccf;color:#7a2f12;font-size:15px}
 .who{display:block;margin:28px 0 8px;font-weight:600}.who span{font-weight:400;color:var(--soft)}
 .who-in{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:16px "Hanken Grotesk",sans-serif}
 .who-in:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
@@ -57,10 +58,11 @@ button.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <body>
 <header><div class="wrap">
  <h1>Ler e marcar até 4 livros</h1>
- 
+
  <div class="rule" aria-hidden="true"><i style="width:10px"></i><i style="width:16px;height:22px;margin-top:6px"></i><i style="width:8px"></i><i style="width:14px;height:24px;margin-top:4px"></i><i style="width:11px"></i></div>
 </div></header>
 <main><div class="wrap" id="app">
+ <p class="note" id="note" hidden></p>
  <p class="count" id="count"></p>
  <ul class="shelf" id="shelf"></ul>
  <label class="who" for="nome">Seu nome <span>(opcional)</span></label>
@@ -76,13 +78,16 @@ const IDEAL = 4;           // máximo de livros por pessoa
 const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScRLQl2a0mrpWoYzB3PxPDVgAbLGf0JL-mj9nN1FkCX9NIlAw/formResponse";
 const FIELD = "entry.1335670730";
 // =========================
-const shelf=document.getElementById('shelf'),go=document.getElementById('go'),statusEl=document.getElementById('status'),err=document.getElementById('err');
-const picked=new Set();
-// sem trava de voto repetido no aparelho
-// 
-function thanks(){document.getElementById('app').innerHTML='<div class="done"><h2>Obrigada pelo voto!</h2><p>Sua escolha foi registrada.</p><p style="margin-top:24px"><button class="go" type="button" onclick="location.reload()">Voltar ao início</button></p></div>';document.getElementById('bar').hidden=true}
+const shelf=document.getElementById('shelf'),go=document.getElementById('go'),statusEl=document.getElementById('status'),err=document.getElementById('err'),nomeEl=document.getElementById('nome'),noteEl=document.getElementById('note');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let vid=store.get('votante-id');if(!vid){vid=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);store.set('votante-id',vid)}
+const picked=new Set();let prev=[];
+try{prev=JSON.parse(store.get('meu-voto')||'[]')}catch(e){prev=[]}
+prev.forEach(t=>{const i=BOOKS.indexOf(t);if(i>-1&&picked.size<IDEAL)picked.add(i)});
+nomeEl.value=store.get('meu-nome')||'';
+if(prev.length){noteEl.textContent='Você já votou. Seus livros estão marcados: se quiser, troque e toque em "Atualizar voto". Só o seu último voto conta.';noteEl.hidden=false;go.textContent='Atualizar voto'}
+function thanks(){document.getElementById('app').innerHTML='<div class="done"><h2>Obrigada pelo voto!</h2><p>Sua escolha foi registrada. Se mudar de ideia, é só voltar e trocar.</p><p style="margin-top:24px"><button class="go" type="button" onclick="location.reload()">Voltar ao início</button></p></div>';document.getElementById('bar').hidden=true}
 function render(){
- if(!BOOKS.length){shelf.innerHTML='<li class="empty">A lista de livros ainda está sendo preparada.</li>';return}
  document.getElementById('count').textContent=BOOKS.length+' livros na lista';
  shelf.innerHTML='';
  BOOKS.forEach((b,i)=>{const li=document.createElement('li'),bt=document.createElement('button');bt.className='book';bt.type='button';bt.id='b'+i;
@@ -92,10 +97,11 @@ function render(){
  const n=picked.size;statusEl.textContent=n?`${n} de ${IDEAL} marcados`:'Nenhum livro marcado';go.disabled=!n;
 }
 go.addEventListener('click',async()=>{
- go.disabled=true;go.textContent='Enviando…';err.hidden=true;
- const body=new URLSearchParams();const nome=document.getElementById('nome').value.trim().slice(0,80);const livros=[...picked].sort((a,b)=>a-b).map(i=>BOOKS[i]).join(' | ');body.append(FIELD,(nome?'Nome: '+nome+' || ':'')+livros);
- try{await fetch(FORM,{method:'POST',mode:'no-cors',body});try{localStorage.setItem('votou-livros','1')}catch(e){}thanks()}
- catch(e){err.textContent='Não foi possível enviar. Verifique a internet e tente de novo.';err.hidden=false;go.textContent='Votar';go.disabled=false}
+ const label=go.textContent;go.disabled=true;go.textContent='Enviando…';err.hidden=true;
+ const nome=nomeEl.value.trim().slice(0,80).replace(/\|/g,'/');const lista=[...picked].sort((a,b)=>a-b).map(i=>BOOKS[i]);
+ const body=new URLSearchParams();body.append(FIELD,'ID: '+vid+' || '+(nome?'Nome: '+nome+' || ':'')+lista.join(' | '));
+ try{await fetch(FORM,{method:'POST',mode:'no-cors',body});store.set('meu-voto',JSON.stringify(lista));store.set('meu-nome',nome);thanks()}
+ catch(e){err.textContent='Não foi possível enviar. Verifique a internet e tente de novo.';err.hidden=false;go.textContent=label;go.disabled=false}
 });
 render();
 }
