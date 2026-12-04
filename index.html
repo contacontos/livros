@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calma, convidativa, de biblioteca
-   IDEA: roseta de geometria árabe em linha fina, proporção áurea
+   IDEA: padrão árabe de estrelas de 8 pontas, cantos arredondados, giz de cera
    PICTURE: a própria estante de nomes é a peça principal
-   COLOUR and TYPE: azul-noite, papel, linhas âmbar, acento terracota; Italiana + Jost
+   COLOUR and TYPE: papel creme, giz pastel, azul-noite no título, acento terracota; Italiana + Jost
    LAYOUT: uma coluna calma, título, estante, botão fixo embaixo */
 :root{color-scheme:light dark;
  --bg:light-dark(#f4efe6,#14201b);--ink:light-dark(#1d2a24,#efe9dd);--soft:light-dark(#5d6b63,#a9b5ad);
@@ -19,14 +19,12 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
-header{position:relative;overflow:hidden;background:var(--deep);color:#f4efe6;padding:clamp(44px,8vw,88px) max(5vw,18px) clamp(36px,6vw,64px);border-bottom:4px double #D19B55}
+header{position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(251,246,236,.93) 0%,rgba(251,246,236,.8) 45%,rgba(251,246,236,.45) 100%),url(padrao.webp) 0 0/170px repeat #fbf6ec;color:#222838;padding:clamp(44px,8vw,88px) max(5vw,18px) clamp(36px,6vw,64px);border-bottom:4px double #D9A35F}
 header .wrap{position:relative;z-index:1}
-.ros{position:absolute;right:max(5vw,16px);top:50%;width:min(300px,44vw);height:auto;transform:translateY(-50%);opacity:.7;pointer-events:none}
-@media(max-width:600px){.ros{width:44vw;right:3vw;opacity:.32}}
 .wrap{max-width:720px;margin:0 auto}
-h1{font:400 clamp(42px,7.5vw,70px)/1.05 Italiana,"Cormorant Garamond",Georgia,serif;letter-spacing:.02em;margin:0 0 18px;max-width:10em;text-wrap:balance;color:#f7f0e3}
+h1{font:400 clamp(42px,7.5vw,70px)/1.05 Italiana,"Cormorant Garamond",Georgia,serif;letter-spacing:.02em;margin:0 0 18px;max-width:10em;text-wrap:balance;color:#222838}
 header p{margin:0;font-size:17px;color:#cfe0d6;max-width:34em}
-.orn{display:flex;align-items:center;gap:12px;max-width:260px;color:#D19B55}
+.orn{display:flex;align-items:center;gap:12px;max-width:260px;color:#C0562F}
 .orn span{flex:1;height:1px;background:currentColor;opacity:.8}
 .orn svg{width:22px;height:22px;flex:none}
 main{padding:28px max(5vw,18px) 140px}
@@ -60,7 +58,7 @@ button.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
-<header><svg class="ros" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-183.4 -183.4 366.9 366.9"><g fill="none" stroke="#D19B55" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"><path d="M18.51,14.51 Q18.51,18.51 14.51,18.51 L-14.51,18.51 Q-18.51,18.51 -18.51,14.51 L-18.51,-14.51 Q-18.51,-18.51 -14.51,-18.51 L14.51,-18.51 Q18.51,-18.51 18.51,-14.51 Z"/><path d="M2.83,23.35 Q0.00,26.18 -2.83,23.35 L-23.35,2.83 Q-26.18,0.00 -23.35,-2.83 L-2.83,-23.35 Q-0.00,-26.18 2.83,-23.35 L23.35,-2.83 Q26.18,-0.00 23.35,2.83 Z"/><circle r="9.71"/><circle r="42.36"/><path d="M42.36,0.00 Q73.66,-21.12 110.90,0.00 Q73.66,21.12 42.36,0.00Z"/><path d="M29.95,29.95 Q67.02,37.15 78.42,78.42 Q37.15,67.02 29.95,29.95Z"/><path d="M0.00,42.36 Q21.12,73.66 0.00,110.90 Q-21.12,73.66 0.00,42.36Z"/><path d="M-29.95,29.95 Q-37.15,67.02 -78.42,78.42 Q-67.02,37.15 -29.95,29.95Z"/><path d="M-42.36,0.00 Q-73.66,21.12 -110.90,0.00 Q-73.66,-21.12 -42.36,0.00Z"/><path d="M-29.95,-29.95 Q-67.02,-37.15 -78.42,-78.42 Q-37.15,-67.02 -29.95,-29.95Z"/><path d="M-0.00,-42.36 Q-21.12,-73.66 -0.00,-110.90 Q21.12,-73.66 -0.00,-42.36Z"/><path d="M29.95,-29.95 Q37.15,-67.02 78.42,-78.42 Q67.02,-37.15 29.95,-29.95Z"/><path d="M39.14,16.21 Q65.31,13.29 84.02,34.80 Q55.58,36.79 39.14,16.21Z"/><path d="M16.21,39.14 Q36.79,55.58 34.80,84.02 Q13.29,65.31 16.21,39.14Z"/><path d="M-16.21,39.14 Q-13.29,65.31 -34.80,84.02 Q-36.79,55.58 -16.21,39.14Z"/><path d="M-39.14,16.21 Q-55.58,36.79 -84.02,34.80 Q-65.31,13.29 -39.14,16.21Z"/><path d="M-39.14,-16.21 Q-65.31,-13.29 -84.02,-34.80 Q-55.58,-36.79 -39.14,-16.21Z"/><path d="M-16.21,-39.14 Q-36.79,-55.58 -34.80,-84.02 Q-13.29,-65.31 -16.21,-39.14Z"/><path d="M16.21,-39.14 Q13.29,-65.31 34.80,-84.02 Q36.79,-55.58 16.21,-39.14Z"/><path d="M39.14,-16.21 Q55.58,-36.79 84.02,-34.80 Q65.31,-13.29 39.14,-16.21Z"/><circle r="110.90"/><path d="M126.89,108.89 Q126.89,126.89 108.89,126.89 L-108.89,126.89 Q-126.89,126.89 -126.89,108.89 L-126.89,-108.89 Q-126.89,-126.89 -108.89,-126.89 L108.89,-126.89 Q126.89,-126.89 126.89,-108.89 Z"/><path d="M12.73,166.71 Q0.00,179.44 -12.73,166.71 L-166.71,12.73 Q-179.44,0.00 -166.71,-12.73 L-12.73,-166.71 Q-0.00,-179.44 12.73,-166.71 L166.71,-12.73 Q179.44,-0.00 166.71,12.73 Z"/></g></svg><div class="wrap">
+<header><div class="wrap">
  <h1>Ler e marcar até 4 livros</h1>
 
  <div class="orn" aria-hidden="true"><span></span><svg viewBox="-12 -12 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><rect x="-6.5" y="-6.5" width="13" height="13" rx="1.6"/><rect x="-6.5" y="-6.5" width="13" height="13" rx="1.6" transform="rotate(45)"/><circle r="2.2"/></g></svg><span></span></div>
