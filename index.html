@@ -51,7 +51,9 @@ button.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .err{color:var(--acc);font-size:var(--s2);margin:var(--s2) 0 0}
 .empty{color:var(--soft);font-style:italic}
 .note{margin:0 0 var(--s3);padding:var(--s1) var(--s2);border-radius:var(--s0);background:#f7dccf;color:#7a2f12;font-size:var(--s2)}
-.who{display:block;margin:var(--s4) 0 var(--s1);font-weight:600}.who span{font-weight:400;color:var(--soft)}
+.who{display:block;margin:0 0 var(--s1);font-weight:600}
+.hint{margin:var(--s0) 0 var(--s4);font-size:var(--s2);color:var(--soft)}
+.hint.bad{color:var(--acc)}.who span{font-weight:400;color:var(--soft)}
 .who-in{width:100%;min-height:var(--s4);padding:var(--s1) var(--s2);border:1px solid var(--line);border-radius:var(--s0);background:var(--card);color:var(--ink);font:var(--s2) Jost,sans-serif}
 .who-in:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .bar span.warn{color:var(--acc)}
@@ -68,10 +70,11 @@ button.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </div></header>
 <main><div class="wrap" id="app">
  <p class="note" id="note" hidden></p>
+ <label class="who" for="nome">Seu nome completo <span>(obrigatório)</span></label>
+ <input class="who-in" id="nome" type="text" autocomplete="name" required aria-required="true" aria-describedby="nomehint" placeholder="Nome e sobrenome">
+ <p class="hint" id="nomehint">Escreva nome e sobrenome para poder votar.</p>
  <p class="count" id="count"></p>
  <ul class="shelf" id="shelf"></ul>
- <label class="who" for="nome">Seu nome <span>(opcional)</span></label>
- <input class="who-in" id="nome" type="text" autocomplete="name" placeholder="Se quiser, deixe seu nome">
  <p class="err" id="err" hidden></p>
 </div></main>
 <div class="bar" id="bar"><div class="wrap"><span id="status">Nenhum livro marcado</span><button class="go" id="go" disabled>Votar</button></div></div>
@@ -99,9 +102,14 @@ function render(){
   const bx=document.createElement('span');bx.className='box';const im=document.createElement('img');im.src='capas/c'+String(i).padStart(2,'0')+'.jpg';im.alt='';im.loading='lazy';im.className='cover';const t=document.createElement('span');t.textContent=b;bt.append(bx,im,t);
   bt.setAttribute('aria-pressed',picked.has(i));bt.disabled=picked.size>=IDEAL&&!picked.has(i);
   bt.addEventListener('click',()=>{picked.has(i)?picked.delete(i):picked.add(i);render()});li.append(bt);shelf.append(li)});
- const n=picked.size;statusEl.textContent=n?`${n} de ${IDEAL} marcados`:'Nenhum livro marcado';go.disabled=!n;
+ const n=picked.size;statusEl.textContent=(n?`${n} de ${IDEAL} marcados`:'Nenhum livro marcado')+(nomeOk()?'':' · falta o nome completo');go.disabled=!n||!nomeOk();
 }
+function nomeOk(){const p=nomeEl.value.trim().split(/\s+/).filter(w=>w.replace(/[^\p{L}]/gu,'').length>=2);return p.length>=2}
+const hintEl=document.getElementById('nomehint');
+nomeEl.addEventListener('input',()=>{hintEl.classList.remove('bad');hintEl.textContent='Escreva nome e sobrenome para poder votar.';render()});
+nomeEl.addEventListener('blur',()=>{if(nomeEl.value.trim()&&!nomeOk()){hintEl.classList.add('bad');hintEl.textContent='Falta o sobrenome: escreva o nome completo.'}});
 go.addEventListener('click',async()=>{
+ if(!nomeOk()){hintEl.classList.add('bad');hintEl.textContent='Escreva seu nome completo antes de votar.';nomeEl.focus();return}
  const label=go.textContent;go.disabled=true;go.textContent='Enviando…';err.hidden=true;
  const nome=nomeEl.value.trim().slice(0,80).replace(/\|/g,'/');const lista=[...picked].sort((a,b)=>a-b).map(i=>BOOKS[i]);
  const body=new URLSearchParams();body.append(FIELD,'ID: '+vid+' || '+(nome?'Nome: '+nome+' || ':'')+lista.join(' | '));
