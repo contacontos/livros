@@ -53,7 +53,10 @@ button.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .note{margin:0 0 var(--s3);padding:var(--s1) var(--s2);border-radius:var(--s0);background:#f7dccf;color:#7a2f12;font-size:var(--s2)}
 .who{display:block;margin:0 0 var(--s1);font-weight:600}
 .hint{margin:var(--s0) 0 var(--s4);font-size:var(--s2);color:var(--soft)}
-.hint.bad{color:var(--acc)}.who span{font-weight:400;color:var(--soft)}
+.hint.bad{color:var(--acc)}
+.com{margin-top:var(--s4)}
+.coment{min-height:calc(var(--s5)*2);resize:vertical;line-height:1.618}
+#comcount{text-align:right;margin-bottom:0}.who span{font-weight:400;color:var(--soft)}
 .who-in{width:100%;min-height:var(--s4);padding:var(--s1) var(--s2);border:1px solid var(--line);border-radius:var(--s0);background:var(--card);color:var(--ink);font:var(--s2) Jost,sans-serif}
 .who-in:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .bar span.warn{color:var(--acc)}
@@ -75,6 +78,9 @@ button.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
  <p class="hint" id="nomehint">Escreva nome e sobrenome para poder votar.</p>
  <p class="count" id="count"></p>
  <ul class="shelf" id="shelf"></ul>
+ <label class="who com" for="coment">Comentários <span>(opcional)</span></label>
+ <textarea class="who-in coment" id="coment" maxlength="1000" rows="5" aria-describedby="comcount"></textarea>
+ <p class="hint" id="comcount">0 de 1000 caracteres</p>
  <p class="err" id="err" hidden></p>
 </div></main>
 <div class="bar" id="bar"><div class="wrap"><span id="status">Nenhum livro marcado</span><button class="go" id="go" disabled>Votar</button></div></div>
@@ -86,14 +92,15 @@ const IDEAL = 4;           // máximo de livros por pessoa
 const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScRLQl2a0mrpWoYzB3PxPDVgAbLGf0JL-mj9nN1FkCX9NIlAw/formResponse";
 const FIELD = "entry.1335670730";
 // =========================
+const comEl=document.getElementById('coment'),comCount=document.getElementById('comcount');
 const shelf=document.getElementById('shelf'),go=document.getElementById('go'),statusEl=document.getElementById('status'),err=document.getElementById('err'),nomeEl=document.getElementById('nome'),noteEl=document.getElementById('note');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let vid=store.get('votante-id');if(!vid){vid=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);store.set('votante-id',vid)}
 const picked=new Set();let prev=[];
 try{prev=JSON.parse(store.get('meu-voto')||'[]')}catch(e){prev=[]}
 prev.forEach(t=>{const i=BOOKS.indexOf(t);if(i>-1&&picked.size<IDEAL)picked.add(i)});
-nomeEl.value=store.get('meu-nome')||'';
-if(prev.length){noteEl.textContent='Você já votou. Seus livros estão marcados: se quiser, troque e toque em "Atualizar voto". Só o seu último voto conta.';noteEl.hidden=false;go.textContent='Atualizar voto'}
+nomeEl.value=store.get('meu-nome')||'';comEl.value=store.get('meu-comentario')||'';comCount.textContent=comEl.value.length+' de 1000 caracteres';
+if(prev.length||store.get('ja-votou')){noteEl.textContent='Você já votou. Seu voto está preenchido abaixo: se quiser, mude e toque em "Atualizar voto". Só o seu último voto conta.';noteEl.hidden=false;go.textContent='Atualizar voto'}
 function thanks(){document.getElementById('app').innerHTML='<div class="done"><h2>Obrigada pelo voto!</h2><p>Sua escolha foi registrada. Se mudar de ideia, é só voltar e trocar.</p><p style="margin-top:24px"><button class="go" type="button" onclick="location.reload()">Voltar ao início</button></p></div>';document.getElementById('bar').hidden=true}
 function render(){
  document.getElementById('count').textContent=BOOKS.length+' livros na lista';
@@ -102,18 +109,19 @@ function render(){
   const bx=document.createElement('span');bx.className='box';const im=document.createElement('img');im.src='capas/c'+String(i).padStart(2,'0')+'.jpg';im.alt='';im.loading='lazy';im.className='cover';const t=document.createElement('span');t.textContent=b;bt.append(bx,im,t);
   bt.setAttribute('aria-pressed',picked.has(i));bt.disabled=picked.size>=IDEAL&&!picked.has(i);
   bt.addEventListener('click',()=>{picked.has(i)?picked.delete(i):picked.add(i);render()});li.append(bt);shelf.append(li)});
- const n=picked.size;statusEl.textContent=(n?`${n} de ${IDEAL} marcados`:'Nenhum livro marcado')+(nomeOk()?'':' · falta o nome completo');go.disabled=!n||!nomeOk();
+ const n=picked.size;const temCom=comEl.value.trim().length>0;statusEl.textContent=(n?`${n} de ${IDEAL} marcados`:(temCom?'Só comentário':'Nenhum livro marcado'))+(nomeOk()?'':' · falta o nome completo');go.disabled=!(n||temCom)||!nomeOk();
 }
 function nomeOk(){const p=nomeEl.value.trim().split(/\s+/).filter(w=>w.replace(/[^\p{L}]/gu,'').length>=2);return p.length>=2}
 const hintEl=document.getElementById('nomehint');
+comEl.addEventListener('input',()=>{comCount.textContent=comEl.value.length+' de 1000 caracteres';render()});
 nomeEl.addEventListener('input',()=>{hintEl.classList.remove('bad');hintEl.textContent='Escreva nome e sobrenome para poder votar.';render()});
 nomeEl.addEventListener('blur',()=>{if(nomeEl.value.trim()&&!nomeOk()){hintEl.classList.add('bad');hintEl.textContent='Falta o sobrenome: escreva o nome completo.'}});
 go.addEventListener('click',async()=>{
  if(!nomeOk()){hintEl.classList.add('bad');hintEl.textContent='Escreva seu nome completo antes de votar.';nomeEl.focus();return}
  const label=go.textContent;go.disabled=true;go.textContent='Enviando…';err.hidden=true;
  const nome=nomeEl.value.trim().slice(0,80).replace(/\|/g,'/');const lista=[...picked].sort((a,b)=>a-b).map(i=>BOOKS[i]);
- const body=new URLSearchParams();body.append(FIELD,'ID: '+vid+' || '+(nome?'Nome: '+nome+' || ':'')+lista.join(' | '));
- try{await fetch(FORM,{method:'POST',mode:'no-cors',body});store.set('meu-voto',JSON.stringify(lista));store.set('meu-nome',nome);thanks()}
+ const body=new URLSearchParams();const com=comEl.value.trim().slice(0,1000).replace(/\|/g,'/').replace(/\s*\n\s*/g,' / ');body.append(FIELD,['ID: '+vid,'Nome: '+nome,lista.length?lista.join(' | '):'(nenhum livro)'].concat(com?['Comentário: '+com]:[]).join(' || '));
+ try{await fetch(FORM,{method:'POST',mode:'no-cors',body});store.set('meu-voto',JSON.stringify(lista));store.set('meu-nome',nome);store.set('ja-votou','1');store.set('meu-comentario',comEl.value.trim());thanks()}
  catch(e){err.textContent='Não foi possível enviar. Verifique a internet e tente de novo.';err.hidden=false;go.textContent=label;go.disabled=false}
 });
 render();
